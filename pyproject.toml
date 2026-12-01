@@ -1,0 +1,11 @@
+[project]
+name = "cranky-modmanager"
+version = "1.1.0"
+description = "A mod manager for Dragon's Dogma 2: installs, conflicts, Nexus and GitHub updates."
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=10",   # mod pictures in the About panel (optional: the manager runs without it)
+]
+
+[tool.uv]
+package = false

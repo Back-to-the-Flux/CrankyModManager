@@ -1,0 +1,14 @@
+# Your own setup: mods, backups, Nexus cache, settings. Never published.
+/data/
+/config.json
+
+# Built program (published as a release zip instead)
+/Cranky ModManager.exe
+/_internal/
+/dist/
+/build/
+
+# Python
+__pycache__/
+*.pyc
+/.venv/
