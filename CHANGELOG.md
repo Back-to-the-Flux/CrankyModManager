@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+- Works with Norton's network monitoring: Norton can set SSLKEYLOGFILE for programs it watches, which made the exe's Python crash on its first download or update check. Cranky now ignores it.
+- If checking for a new Cranky ModManager fails, its row says "check failed" with the reason (and the log records it), instead of "up to date".
+
 ## 1.1.2
 - A Nexus file the author moved to Archived or Old versions no longer shows as an update when nothing newer is on Nexus (it said "update to 2.3" with 2.3 installed). The row stays up to date, with a note.
 

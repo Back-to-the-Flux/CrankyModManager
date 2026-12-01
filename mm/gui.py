@@ -157,6 +157,7 @@ class App(tk.Tk):
         self._gh_queue = []           # GitHub downloads waiting their turn (one download at a time)
         self.app_update = None        # newer Cranky ModManager release, if any
         self.app_checked = False
+        self.app_error = ""           # why the last check for a new Cranky failed, if it did
         self.app_progress = None      # 0..1 while its update downloads
         self.nxm_active = False
         self.links = False            # do Nexus Mod Manager Download links come to us?
@@ -465,6 +466,8 @@ class App(tk.Tk):
         if u:
             return ("", "", APP, __version__, f"{UP} {u['number']}", "Running",
                     "" if selfupdate.can_install() else "running from source"), "update"
+        if self.app_error:
+            return ("", "", APP, __version__, "check failed", "Running", self.app_error), "warn"
         return ("", "", APP, __version__, "up to date" if self.app_checked else ("…" if self.checking else ""),
                 "Running", ""), ""
 
@@ -758,6 +761,11 @@ class App(tk.Tk):
             self._show_line(self.d_update, True)
             self.d_whatsnew.configure(text=self._whats_new_text(u.get("whats_new") or [[u["number"], []]]))
             self._show_line(self.d_whatsnew, True)
+        elif self.app_error:
+            self.d_update.configure(text=f"Couldn't check GitHub for a new version: {self.app_error}. "
+                                         "Press Check updates to try again.", foreground=ORANGE)
+            self._show_line(self.d_update, True)
+            self._show_line(self.d_whatsnew, False)
         else:
             self.d_update.configure(text="")
             self._show_line(self.d_update, False)
@@ -1019,8 +1027,8 @@ class App(tk.Tk):
             res.update(github.check_all(st))       # RE Framework nightlies and GitHub mods
             try:
                 self.events.put(("appcheck", selfupdate.check()))
-            except Exception:  # noqa: BLE001 - not reachable / no releases yet: try next time
-                self.events.put(("appcheck", None))
+            except Exception as e:  # noqa: BLE001 - shown on its row and logged; tried again next check
+                self.events.put(("appcheck", {"error": str(e) or type(e).__name__}))
             nexus.save_cache(self.cfg["data_dir"], res, left)
             self.events.put(("nexus", err))
         threading.Thread(target=work, daemon=True).start()
@@ -1528,7 +1536,11 @@ class App(tk.Tk):
                         self._start_install(mid)
                     self._next_github()
                 elif kind == "appcheck":
-                    self.app_update, self.app_checked = data, True
+                    err = data.get("error", "") if isinstance(data, dict) and "error" in data else ""
+                    if err and err != self.app_error:
+                        ops._log_line(self.cfg["data_dir"], f"Checking for a new {APP} failed: {err}")
+                    self.app_error = err
+                    self.app_update, self.app_checked = (None if err else data), True
                     self._paint_app()
                     if self._app_selected():
                         self._details()
