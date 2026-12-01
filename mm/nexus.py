@@ -195,8 +195,20 @@ def evaluate(mod, info, files_resp):
             else:
                 r.update(latest="?", note="newer file not listed")
         elif mine.get("category_name") in ("OLD_VERSION", "ARCHIVED"):
-            r.update(status="update", latest=info.get("version", "?"),
-                     note="your file was moved to old versions")
+            # Moved out of the main files. Only a newer main file is an update: authors also
+            # archive a version while they rework or pull it, with nothing to replace it yet.
+            newer = [f for f in files if f.get("category_name") in ("MAIN", "UPDATE")
+                     and (version_key(f.get("version", "")) > version_key(ver)
+                          or f["uploaded_timestamp"] > mine["uploaded_timestamp"])]
+            same = [f for f in newer if _bare_name(f) == _bare_name(mine)]
+            nf = max(same or newer, key=lambda f: f["uploaded_timestamp"]) if newer else None
+            where = "archived" if mine.get("category_name") == "ARCHIVED" else "moved to old versions"
+            if nf:
+                r.update(status="update", latest=nf.get("version", "?"), uploaded=_date(nf["uploaded_timestamp"]),
+                         file_id=nf["file_id"], file_name=nf.get("name", ""),
+                         note=f"your file was {where}")
+            else:
+                r.update(note=f"the author {where} your file; nothing newer on Nexus yet")
         else:
             r["file_id"] = mine["file_id"]
     else:

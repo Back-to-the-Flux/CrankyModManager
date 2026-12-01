@@ -101,7 +101,7 @@ def install_here(app_dir):
 
 def main():
     install = "--install" in sys.argv
-    if exe_running():
+    if install and exe_running():         # only replacing this folder's exe needs it closed
         sys.exit(f"{NAME}.exe is running. Close it first.")
     v = version()
     app = build_exe(v)

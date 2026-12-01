@@ -271,6 +271,24 @@ class Tests(FakeSetup):
             nexus._bare_name({"name": "DD2 Map - Markers Only 0.6.8 - Chest Marker Update", "version": "0.6.8-markers"}),
             nexus._bare_name({"name": "DD2 Map - Markers Only 0.6.9 - World Map Zoom", "version": "0.6.9-markers"}))
 
+    def test_nexus_archived_without_successor(self):
+        from mm import nexus
+        mod = {"name": "Mixed Battle Music (Fitting)", "version": "2.3",
+               "archive": "Mixed Battle Music Fitting (Recommended) 2566 2.3 2026-11-30T02-07Z x.zip"}
+        info = {"status": "published", "version": "2.3"}
+        files = {"files": [
+            {"file_id": 10, "name": "Mixed Battle Music Fitting (Recommended)", "version": "2.3",
+             "category_name": "ARCHIVED", "uploaded_timestamp": 300},
+            {"file_id": 11, "name": "Mixed Battle Music DD1 Add On", "version": "2.2",
+             "category_name": "OPTIONAL", "uploaded_timestamp": 200}], "file_updates": []}
+        r = nexus.evaluate(mod, info, files)          # archived, nothing newer: not an update
+        self.assertEqual((r["status"], r["latest"]), ("ok", "2.3"))
+        self.assertIn("archived", r["note"])
+        files["files"].append({"file_id": 12, "name": "Mixed Battle Music Fitting (Recommended)", "version": "2.4",
+                               "category_name": "MAIN", "uploaded_timestamp": 400})
+        r = nexus.evaluate(mod, info, files)          # a newer main file appears: that's the update
+        self.assertEqual((r["status"], r["latest"], r["file_id"]), ("update", "2.4", 12))
+
     def test_nexus_date_fallback(self):
         from mm import nexus
         info = {"status": "published", "version": "3.0.2"}

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2
+- A Nexus file the author moved to Archived or Old versions no longer shows as an update when nothing newer is on Nexus (it said "update to 2.3" with 2.3 installed). The row stays up to date, with a note.
+
 ## 1.1.1
 - Self-update no longer uses a hidden PowerShell script, which antivirus (Norton) flagged as a threat: the new version now installs itself over the old one, then reopens.
 
