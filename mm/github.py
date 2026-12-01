@@ -14,6 +14,7 @@ import fnmatch
 import datetime as dt
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -65,7 +66,9 @@ def _get(url):
 
 
 def releases(repo, count=40):
-    return _get(f"https://api.github.com/repos/{repo}/releases?per_page={count}")
+    # GitHub lets caches keep this list for 60 s, so a check right after a release could miss
+    # it. A unique extra parameter gets a fresh copy (GitHub ignores it).
+    return _get(f"https://api.github.com/repos/{repo}/releases?per_page={count}&fresh={time.time_ns()}")
 
 
 def tag_commit(tag):

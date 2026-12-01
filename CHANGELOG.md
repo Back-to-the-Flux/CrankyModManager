@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.4
+- Update checks always get GitHub's latest release list. GitHub lets caches keep it for a minute, so checking right after a release could miss it.
+
 ## 1.1.3
 - Works with Norton's network monitoring: Norton can set SSLKEYLOGFILE for programs it watches, which made the exe's Python crash on its first download or update check. Cranky now ignores it.
 - If checking for a new Cranky ModManager fails, its row says "check failed" with the reason (and the log records it), instead of "up to date".
