@@ -570,6 +570,38 @@ class Tests(FakeSetup):
         with self.assertRaises(github.GitHubError):
             selfupdate.download({"number": "99.0.1", "url": bad.as_uri(), "size": bad.stat().st_size}, self.data)
 
+    def test_self_update_swap(self):
+        import subprocess
+        from mm import selfupdate
+
+        def fake_app(root, tag):
+            (root / "_internal").mkdir(parents=True)
+            (root / "_internal" / f"{tag}.txt").write_text(tag)
+            (root / "Cranky ModManager.exe").write_text(f"{tag} exe")
+            (root / "README.md").write_text(f"{tag} readme")
+            return root
+
+        dest = fake_app(self.tmp / "app", "old")
+        (dest / "data").mkdir()
+        (dest / "data" / "state.json").write_text("mine")
+        (dest / "config.json").write_text("{}")
+        src = fake_app(self.tmp / "app" / "data" / "update" / "9.9" / "Cranky ModManager", "new")
+        p = subprocess.Popen(["ping", "-n", "2", "127.0.0.1"], stdout=subprocess.DEVNULL)
+        self.assertTrue(selfupdate.finish(src, dest, p.pid, relaunch=False))
+        self.assertIsNotNone(p.poll())                                     # waited for it
+        self.assertEqual((dest / "Cranky ModManager.exe").read_text(), "new exe")
+        self.assertEqual(sorted(f.name for f in (dest / "_internal").iterdir()), ["new.txt"])
+        self.assertEqual((dest / "README.md").read_text(), "new readme")
+        self.assertEqual((dest / "data" / "state.json").read_text(), "mine")   # data untouched
+        self.assertIn("Updated", (dest / "data" / "update" / "update.log").read_text())
+
+        # A broken download: nothing to copy. The old version must come back intact.
+        broken = self.tmp / "broken"
+        broken.mkdir()
+        self.assertFalse(selfupdate.finish(broken, dest, 999999, relaunch=False))
+        self.assertEqual((dest / "Cranky ModManager.exe").read_text(), "new exe")
+        self.assertTrue((dest / "_internal" / "new.txt").exists())
+
     def test_display_name_drops_stale_versions(self):
         dn = lambda name, ver: state.display_name({"name": name, "version": ver})  # noqa: E731
         self.assertEqual(dn("Hoarder Deluxe - ItemShade 2.0.2", "2.0.3"), "Hoarder Deluxe - ItemShade")

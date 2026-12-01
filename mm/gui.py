@@ -158,7 +158,6 @@ class App(tk.Tk):
         self.app_update = None        # newer Cranky ModManager release, if any
         self.app_checked = False
         self.app_progress = None      # 0..1 while its update downloads
-        selfupdate.cleanup(self.cfg["data_dir"])
         self.nxm_active = False
         self.links = False            # do Nexus Mod Manager Download links come to us?
         self._offered = set()         # new-mod downloads already offered this session
@@ -1695,6 +1694,8 @@ def pick_update(parent, src, cands):
 
 def main():
     from . import setup
-    if not config.is_set_up(config.load()) and not setup.run():
+    cfg = config.load()
+    selfupdate.cleanup(cfg["data_dir"])          # leftovers of a self-update, before anything else
+    if not config.is_set_up(cfg) and not setup.run():
         return
     App().mainloop()

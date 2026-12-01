@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1
+- Self-update no longer uses a hidden PowerShell script, which antivirus (Norton) flagged as a threat: the new version now installs itself over the old one, then reopens.
+
 ## 1.1.0
 - Cranky ModManager now updates itself: it shows at the top of the list, and Update downloads the new version, closes, updates and reopens.
 - Update all updates every mod that has one. GitHub mods download by themselves; Nexus pages open together for a click each.
